@@ -1,4 +1,4 @@
-# Neumorphism — Home Assistant + card-mod 4.2+, Mushroom 5+, Bubble Card 3.3+.
+# Neumorphism — Home Assistant 2026.12 + card-mod 4.2+, Mushroom 5+, Bubble Card 3.4.3+.
 # Select this theme in your profile and set color mode to Auto.
 Neumorphism: &neumorphism
   card-mod-theme: Neumorphism
@@ -28,6 +28,11 @@ Neumorphism: &neumorphism
   ha-card-border-color: var(--soft-edge)
   ha-card-header-color: var(--primary-text-color)
   ha-card-header-font-size: 20px
+  # HA's elevation tokens (2026.5+): switch thumbs, chips, pickers, the view
+  # footer, and navbar-card's floating bar / desktop rail read these.
+  ha-box-shadow-s: var(--soft-shadow-small)
+  ha-box-shadow-m: var(--soft-shadow-small)
+  ha-box-shadow-l: var(--soft-shadow-raised)
   ha-color-surface-default: var(--soft-surface)
   ha-color-surface-low: var(--soft-surface)
   ha-color-surface-lower: var(--soft-recess)
@@ -66,6 +71,13 @@ Neumorphism: &neumorphism
   ha-color-border-primary-loud: var(--primary-color)
   ha-section-grid-row-gap: 20px
   ha-section-grid-column-gap: 20px
+  # Sections with `background: true` (2026.4+). The default fill is
+  # secondary-background-color, which equals the canvas here, so the panel
+  # would be invisible; use the recessed tone instead (HA keeps 50% opacity).
+  ha-section-background-color: var(--soft-recess)
+  ha-section-border-radius: var(--soft-radius)
+  # Tile card features (select buttons, toggles, ± controls) share one radius.
+  ha-card-features-border-radius: var(--soft-control-radius)
   horizontal-stack-card-margin: 0 8px
   vertical-stack-card-margin: 10px 0
 
@@ -82,6 +94,14 @@ Neumorphism: &neumorphism
   ha-dialog-surface-background: var(--soft-surface)
   ha-dialog-border-radius: 28px
   ha-dialog-surface-backdrop-filter: none
+  # Native dialog shadow; works without card-mod. card-mod 4.2.1's more-info
+  # hook cannot find ha-dialog inside 2026.12's ha-adaptive-dialog.
+  dialog-box-shadow: var(--soft-shadow-raised)
+  # Phone more-info is a bottom sheet (<= 870px wide): it takes its fill from
+  # ha-dialog-surface-background and its scrim from mdc-dialog-scrim-color.
+  # Its 20px top radius is fixed by HA (--ha-border-radius-2xl) and it has no
+  # shadow hook, so only the grab handle is themed here.
+  ha-bottom-sheet-handle-color: var(--soft-control-edge)
   mdc-dialog-scrim-color: var(--soft-scrim)
   paper-listbox-background-color: var(--soft-surface)
   paper-item-icon-color: var(--secondary-text-color)
@@ -116,10 +136,6 @@ Neumorphism: &neumorphism
   ha-switch-checked-border-color: var(--primary-color)
   ha-switch-checked-thumb-background-color: var(--text-primary-color)
   ha-switch-min-touch-size: 44px
-  switch-checked-button-color: var(--text-primary-color)
-  switch-checked-track-color: var(--primary-color)
-  switch-unchecked-button-color: var(--secondary-text-color)
-  switch-unchecked-track-color: var(--soft-recess)
   slider-color: var(--primary-color)
   slider-track-color: var(--soft-recess)
   ha-slider-track-color: var(--soft-recess)
@@ -275,6 +291,19 @@ Neumorphism: &neumorphism
     }
     .bubble-state { opacity: 1; }
     .bubble-sub-button { --bubble-accent-color: var(--soft-active-surface); }
+    /* navbar-card 1.8 declares its --navbar-* variables on its own :host, so
+       theme keys cannot reach them; set them on its container instead. */
+    .navbar:has(> ha-card.navbar-card) {
+      --navbar-background-color: var(--soft-surface);
+      --navbar-primary-color: var(--primary-color);
+      --navbar-border-radius: var(--soft-radius);
+      --navbar-box-shadow: var(--soft-shadow-raised);
+      --navbar-box-shadow-mobile-floating: var(--soft-shadow-raised);
+      --navbar-box-shadow-desktop: var(--soft-shadow-raised);
+    }
+    ha-card.navbar-card .button.active {
+      box-shadow: var(--soft-shadow-inset);
+    }
     /* Do not suppress scrolling/visibility logic in Bubble's pop-ups. */
     @media (prefers-reduced-motion: reduce) {
       ha-card, .bubble-wrapper, .bubble-background, .bubble-icon-container {
@@ -367,12 +396,12 @@ Neumorphism: &neumorphism
     :host(:not([disabled]):active) { box-shadow: var(--soft-shadow-inset) !important; transition: none !important; }
 
   card-mod-dialog: |
-    wa-dialog::part(dialog), .mdc-dialog__surface {
+    wa-dialog::part(dialog) {
       background: var(--soft-surface);
       box-shadow: var(--soft-shadow-raised);
     }
   card-mod-more-info: |
-    wa-dialog::part(dialog), .mdc-dialog__surface {
+    wa-dialog::part(dialog) {
       background: var(--soft-surface);
       box-shadow: var(--soft-shadow-raised);
     }
