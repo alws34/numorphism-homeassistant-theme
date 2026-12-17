@@ -74,11 +74,14 @@
 
   // The card's ripple would still light up its whole invisible rectangle.
   // Muted for good rather than per press: a ripple fades out after release,
-  // so restoring it on release would flash.
+  // so restoring it on release would flash. HA 2026's own ripple reads the
+  // --ha-ripple-* opacities; the older Material ripple read --md-ripple-*.
   function muteRipples(card) {
     for (const ripple of card.querySelectorAll('ha-ripple')) {
-      ripple.style.setProperty('--md-ripple-pressed-opacity', '0');
-      ripple.style.setProperty('--md-ripple-hover-opacity', '0');
+      for (const family of ['ha', 'md']) {
+        ripple.style.setProperty(`--${family}-ripple-pressed-opacity`, '0');
+        ripple.style.setProperty(`--${family}-ripple-hover-opacity`, '0');
+      }
     }
   }
 

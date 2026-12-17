@@ -198,7 +198,11 @@ const powerRing = new FakeElement({ cursor: 'pointer', width: 156, height: 156, 
 const ringField = new FakeElement({ cursor: 'pointer', width: 324, height: 158 });
 const chromeless = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 324, height: 158, borderRadius: '999px' });
 const boilerCard = new FakeElement({ tag: 'ha-card', width: 354, height: 467, boxShadow: '6px 6px 12px #171d25' });
+const cardRipple = new FakeElement({ tag: 'ha-ripple' });
+chromeless.querySelectorAll = (selector) => (selector === 'ha-ripple' ? [cardRipple] : []);
 pressPath(new FakeElement({ cursor: 'pointer', display: 'inline' }), powerRing, ringField, chromeless, new FakeElement(), boilerCard);
+assert.equal(cardRipple.style.getPropertyValue('--ha-ripple-pressed-opacity'), '0');
+assert.equal(cardRipple.style.getPropertyValue('--ha-ripple-hover-opacity'), '0');
 assert.equal(boxShadow(powerRing), 'inset 6px 6px 12px #171d25');
 assert.equal(boxShadow(chromeless), 'original-shadow');
 assert.equal(boxShadow(boilerCard), 'original-shadow');
