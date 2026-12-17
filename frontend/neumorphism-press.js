@@ -26,7 +26,8 @@
   // are one clickable thing plus its content (icons, pills, rings — even
   // raised ones a card template draws for decoration). Its surface is the
   // innermost raised card in that run — a nested card with its own action,
-  // like a lock button-card inside a button-card — else the outermost element
+  // like a lock button-card inside a button-card, or a chromeless one drawing
+  // a round button — else the outermost element
   // with a box. Plain inline elements (text links) and display:contents wrappers have
   // no box to press; inline-block/-flex buttons do.
   function findPressableSurface(eventPath, isPointerEvent) {
@@ -42,9 +43,48 @@
       if (computedStyle.cursor !== 'pointer') break;
       if (!hasBox(computedStyle)) continue;
       if (element.localName === 'ha-card' && computedStyle.boxShadow !== 'none') return element;
+      // A chromeless nested card with a drawn button under the finger (below)
+      // is a separate control too, even inside a raised clickable card.
+      if (element.localName === 'ha-card' && drawnButtonIn(element, eventPath) !== element) return element;
       surface = element;
     }
     return surface;
+  }
+
+  // A chromeless card (a button-card or Mushroom card styled with no fill and
+  // no shadow) is only a tap area: the button you see is drawn inside it — a
+  // round power ring, a pill — and the card itself is often far wider. Sinking
+  // the card would draw an inset rectangle around that shape, so press the
+  // drawn button instead: the outermost visible element on the tap's path
+  // inside the card, or, for a tap beside it (which still runs the card's
+  // action), the card's largest visible element. It keeps its own radius, so
+  // a round button stays round. With nothing visible inside (a bare label),
+  // the card's own shape is all there is.
+  function drawnButtonIn(surface, eventPath) {
+    if (surface.localName !== 'ha-card' || isVisible(getComputedStyle(surface))) return surface;
+    const shows = (element) => {
+      const computedStyle = getComputedStyle(element);
+      return hasBox(computedStyle) && isVisible(computedStyle);
+    };
+    const onPath = eventPath.slice(0, eventPath.indexOf(surface)).reverse().find(shows);
+    if (onPath) return onPath;
+    const drawn = [...surface.querySelectorAll('*')].filter((element) => element.localName !== 'ha-card' && shows(element));
+    return drawn.sort((a, b) => area(b) - area(a))[0] || surface;
+  }
+
+  // The card's ripple would still light up its whole invisible rectangle.
+  // Muted for good rather than per press: a ripple fades out after release,
+  // so restoring it on release would flash.
+  function muteRipples(card) {
+    for (const ripple of card.querySelectorAll('ha-ripple')) {
+      ripple.style.setProperty('--md-ripple-pressed-opacity', '0');
+      ripple.style.setProperty('--md-ripple-hover-opacity', '0');
+    }
+  }
+
+  function isVisible(computedStyle) {
+    const image = computedStyle.backgroundImage;
+    return computedStyle.boxShadow !== 'none' || isOpaque(computedStyle) || (!!image && image !== 'none');
   }
 
   function hasBox(computedStyle) {
@@ -91,13 +131,15 @@
     }
 
     const eventPath = event.composedPath().filter((node) => node instanceof Element);
-    const tapTarget = findPressableSurface(eventPath, event.type === 'pointerdown');
-    if (!tapTarget) return;
+    const tapSurface = findPressableSurface(eventPath, event.type === 'pointerdown');
+    if (!tapSurface) return;
     // Only the control itself (and what was tapped inside it) can make the
     // press disabled. Ancestors cannot: sections dashboards wrap every card in
     // an <ha-sortable> whose `disabled` is true whenever you are not editing.
-    if (eventPath.slice(0, eventPath.indexOf(tapTarget) + 1).some(isDisabled)) return;
-    if (!getComputedStyle(tapTarget).getPropertyValue('--soft-shadow-inset').trim()) return;
+    if (eventPath.slice(0, eventPath.indexOf(tapSurface) + 1).some(isDisabled)) return;
+    if (!getComputedStyle(tapSurface).getPropertyValue('--soft-shadow-inset').trim()) return;
+    const tapTarget = drawnButtonIn(tapSurface, eventPath);
+    if (tapTarget !== tapSurface) muteRipples(tapSurface);
 
     releasePressedSurface();
 
@@ -332,3 +374,4 @@
   });
   window.addEventListener('pageshow', syncColorScheme);
 })();
+

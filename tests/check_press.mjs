@@ -44,13 +44,34 @@ const customElements = {
 };
 class FakeStyleSheet { replaceSync(css) { this.css = css; } }
 
+// Home Assistant's root element for the live knobs: its connection and the
+// theme setting the knobs drive.
+const htmlElement = new FakeElement();
+let subscription;
+const themeEvents = [];
+const homeAssistant = {
+  hass: {
+    themes: { theme: 'Neumorphism Ember' },
+    connection: { subscribeMessage: (callback, message) => { subscription = { callback, message }; return Promise.resolve(); } },
+  },
+  dispatchEvent: (event) => { themeEvents.push(event); homeAssistant.hass.themes.theme = event.detail.theme; },
+};
+const storage = new Map();
+
 let themeDefinesInsetShadow = true;
 runInNewContext(readFileSync(new URL('../frontend/neumorphism-press.js', import.meta.url), 'utf8'), {
   Element: FakeElement,
   customElements,
   CSSStyleSheet: FakeStyleSheet,
-  document: { addEventListener: (name, handler) => documentListeners.set(name, handler), querySelector: () => null },
+  document: {
+    addEventListener: (name, handler) => documentListeners.set(name, handler),
+    querySelector: (selector) => (selector === 'home-assistant' ? homeAssistant : null),
+    documentElement: htmlElement,
+  },
   window: { addEventListener: (name, handler) => windowListeners.set(name, handler) },
+  localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+  CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
+  setTimeout,
   getComputedStyle: (element) => ({
     getPropertyValue: (property) =>
       !themeDefinesInsetShadow ? ''
@@ -170,6 +191,50 @@ assert.equal(boxShadow(lockButton), 'inset 3px 3px 6px #171d25');
 assert.equal(boxShadow(buttonCard), 'original-shadow');
 fire('pointerup', lockButton);
 
+// Chromeless card (button-card with no fill and no shadow) drawing a round
+// power ring: only the ring sinks, keeping its radius; the wide card and the
+// raised card around it stay put.
+const powerRing = new FakeElement({ cursor: 'pointer', width: 156, height: 156, borderRadius: '50%', boxShadow: '6px 6px 12px #171d25' });
+const ringField = new FakeElement({ cursor: 'pointer', width: 324, height: 158 });
+const chromeless = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 324, height: 158, borderRadius: '999px' });
+const boilerCard = new FakeElement({ tag: 'ha-card', width: 354, height: 467, boxShadow: '6px 6px 12px #171d25' });
+pressPath(new FakeElement({ cursor: 'pointer', display: 'inline' }), powerRing, ringField, chromeless, new FakeElement(), boilerCard);
+assert.equal(boxShadow(powerRing), 'inset 6px 6px 12px #171d25');
+assert.equal(boxShadow(chromeless), 'original-shadow');
+assert.equal(boxShadow(boilerCard), 'original-shadow');
+assert.equal(powerRing.style.getPropertyValue('border-radius'), '');
+fire('pointerup', powerRing);
+assert.equal(boxShadow(powerRing), 'original-shadow');
+// A tap beside the ring still runs the card's action: the ring sinks, not the card.
+const ringHolderCard = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 324, height: 158, children: [new FakeElement({ cursor: 'pointer', width: 324, height: 158, children: [powerRing] })] });
+pressPath(new FakeElement({ cursor: 'pointer', width: 324, height: 158 }), ringHolderCard);
+assert.equal(boxShadow(powerRing), 'inset 6px 6px 12px #171d25');
+assert.equal(boxShadow(ringHolderCard), 'original-shadow');
+fire('pointerup', ringHolderCard);
+assert.equal(boxShadow(powerRing), 'original-shadow');
+// The same chromeless card inside a raised card that is clickable itself
+// (Rambo's start/stop buttons): the drawn button wins over the outer card.
+const roundButton = new FakeElement({ cursor: 'pointer', width: 54, height: 54, borderRadius: '50%', boxShadow: '3px 3px 6px #171d25' });
+const nestedChromeless = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 103, height: 74 });
+const clickableOuter = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 354, height: 260, boxShadow: '6px 6px 12px #171d25' });
+pressPath(new FakeElement({ cursor: 'pointer', width: 24, height: 24 }), roundButton, nestedChromeless, new FakeElement({ cursor: 'pointer' }), clickableOuter);
+assert.match(boxShadow(roundButton), /^inset 3px/);
+assert.equal(boxShadow(nestedChromeless), 'original-shadow');
+assert.equal(boxShadow(clickableOuter), 'original-shadow');
+fire('pointerup', roundButton);
+// An accent-filled pill (no shadow, but a fill) inside a chromeless card sinks on its own.
+const filledPill = new FakeElement({ cursor: 'pointer', width: 72, height: 36, borderRadius: '999px', backgroundColor: 'rgb(255, 171, 64)' });
+const pillCard = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 160, height: 40, borderRadius: '999px' });
+pressPath(new FakeElement({ cursor: 'pointer', width: 72, height: 36 }), filledPill, pillCard);
+assert.match(boxShadow(filledPill), /^inset 3px/);
+assert.equal(boxShadow(pillCard), 'original-shadow');
+fire('pointerup', filledPill);
+// Nothing visible inside (a bare label in a sunken well): the chromeless card's own shape presses.
+const bareLabelCard = new FakeElement({ tag: 'ha-card', cursor: 'pointer', width: 72, height: 36, borderRadius: '999px' });
+pressPath(new FakeElement({ cursor: 'pointer', width: 72, height: 36 }), bareLabelCard);
+assert.match(boxShadow(bareLabelCard), /^inset 3px/);
+fire('pointerup', bareLabelCard);
+
 // Sections dashboards: every card sits in an <ha-sortable> that is disabled
 // outside edit mode. A disabled ancestor must not block the card's press.
 const sortable = new FakeElement({ disabled: true });
@@ -220,4 +285,4 @@ for (const tag of ['mushroom-input-number']) {
 }
 assert.match(deepCss('mushroom-number-value-control'), /mushroom-slider \{[^}]*--soft-shadow-inset/);
 
-console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles');
+console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, chromeless cards press the button drawn inside, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles');
