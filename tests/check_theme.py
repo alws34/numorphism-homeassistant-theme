@@ -74,9 +74,6 @@ assert all(name == "Neumorphism" or name.startswith("Neumorphism ") for name in 
 assert json.loads((ROOT / "hacs.json").read_text())["name"] == "Neumorphism"
 base = themes["Neumorphism"]
 palette_keys = set(base["modes"]["light"])
-GLASS_MATERIAL = {"lovelace-background", "ha-card-background", "ha-card-backdrop-filter",
-                  "ha-card-border-color", "ha-card-box-shadow"}
-GLASS_PALETTE = {"glass-milk", "glass-edge", "glass-glow", "glass-backdrop"}
 # Gradient variants: see-through soft surfaces over a gradient page; menus,
 # dialogs and pop-ups get their own solid surface.
 GRADIENT = {"Neumorphism Ember", "Neumorphism Sunset", "Neumorphism Aurora"}
@@ -161,12 +158,10 @@ for name, theme in themes.items():
     assert theme["card-mod-theme"] == name, f"{name}: card-mod-theme must repeat the theme name"
     assert not any(key.endswith("-yaml") for key in theme), "Avoid the broken card-mod 4.2.1 YAML bootstrap"
     # Variants change only the palette; material and card-mod rules stay shared.
-    # Glass is the one material variant: it may also change the card surface.
-    own = GLASS_MATERIAL if name == "Neumorphism Glass" else set()
-    assert {k: v for k, v in theme.items() if k not in ("modes", "card-mod-theme", *own)} == \
-        {k: v for k, v in base.items() if k not in ("modes", "card-mod-theme", *own)}, name
+    assert {k: v for k, v in theme.items() if k not in ("modes", "card-mod-theme")} == \
+        {k: v for k, v in base.items() if k not in ("modes", "card-mod-theme")}, name
     assert set(theme["modes"]) == {"light", "dark"}
-    extra = GLASS_PALETTE if name == "Neumorphism Glass" else GRADIENT_PALETTE if name in GRADIENT else set()
+    extra = GRADIENT_PALETTE if name in GRADIENT else set()
     assert set(theme["modes"]["light"]) == set(theme["modes"]["dark"]) == palette_keys | extra, name
   
     for mode, palette in theme["modes"].items():
@@ -199,13 +194,6 @@ for name, theme in themes.items():
         for text in ("primary-text-color", "secondary-text-color"):
             assert contrast(palette[text], palette["soft-active-surface"]) >= 4.5
         assert contrast(palette["soft-control-edge"], palette["soft-surface"]) >= 3
-        if "glass-milk" in palette:
-            surface = tuple(int(palette["soft-surface"][i:i + 2], 16) for i in (1, 3, 5))
-            for r, g, b, a in re.findall(r"rgba\((\d+), (\d+), (\d+), ([\d.]+)\)", palette["glass-milk"]):
-                a = float(a)
-                pane = "#" + "".join(f"{round(a * int(c) + (1 - a) * s):02x}" for c, s in zip((r, g, b), surface))
-                for text in ("primary-text-color", "secondary-text-color", "primary-color", "error-color"):
-                    assert contrast(palette[text], pane) >= 4.5, (name, mode, text, pane)
         print(f"{mode}: text/status contrast >= {min(ratios):.2f}:1; on-accent and control edges pass")
 
 for key, value in theme.items():
