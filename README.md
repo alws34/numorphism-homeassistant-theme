@@ -18,9 +18,9 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
        - /local/neumorphism-press.js?v=10
    ```
 
-   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.1.0/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
+   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.0/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
 
-   Use the tag of the theme release you installed through HACS (the latest is `v1.1.0`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
+   Use the tag of the theme release you installed through HACS (the latest is `v1.2.0`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
 
    **Use your actual card-mod resource URL.** Find it under **Settings → Dashboards → ⋮ → Resources**. If its URL has a `?hacstag=...` suffix, copy that exact URL into `extra_module_url` too. Retain the HACS-managed resource entry and keep both URLs identical after updates. See [card-mod installation](https://github.com/thomasloven/lovelace-card-mod#installation).
 
@@ -30,6 +30,38 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
 ### Colour variants
 
 The same file also installs five colour variants: **Neumorphism Peach**, **Neumorphism Sage**, **Neumorphism Rose**, **Neumorphism Sand** and **Neumorphism Graphite**. They reuse the base theme's material and card-mod rules through a YAML merge (`<<: *neumorphism`) and only replace the palette under `modes:`, so each still follows **Auto / Light / Dark**. Pick one in your profile or with `theme:` on a view. Use the variant's exact name in `theme:` and keep its `card-mod-theme` line unchanged.
+
+Three **gradient variants** — **Neumorphism Ember** (amber glow), **Neumorphism Sunset** (peach to dusk blue) and **Neumorphism Aurora** (an amber band) — put slightly see-through soft cards over a strong gradient page; menus, dialogs and pop-ups get their own solid or tinted surface. **Neumorphism Glass** keeps the base palette and turns the cards into milky glass over soft colour glows.
+
+### Live knobs for the gradient variants
+
+With `neumorphism-press.js` loaded, three optional helpers tune the gradient variants live on every open screen (create them under **Settings → Devices & services → Helpers**, or in YAML):
+
+```yaml
+input_select:
+  neumorphism_palette:
+    name: Theme palette
+    options: [Ember, Sunset, Aurora]
+input_number:
+  neumorphism_gradient:
+    name: Gradient strength
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+  neumorphism_card_opacity:
+    name: Card opacity
+    min: 0
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+```
+
+- **Palette** switches between the variants named by its options (`Sunset` means **Neumorphism Sunset**) for every user who is already on one of them, through Home Assistant's own theme setting, so it is saved to their profile. Users on other themes are left alone.
+- **Gradient strength**: 100% is the variant as designed, 0% a flat page. A new number helper starts at its minimum, so set this one to 100 after creating it.
+- **Card opacity**: 0% is the variant as designed (see-through cards), 100% solid cards.
+
+The numbers only set `--neumorphism-gradient` and `--neumorphism-card-fill`; the variants read them with their as-designed values as fallbacks, so without the helpers or the module nothing changes. `tests/check_theme.py` checks that no combination makes text harder to read than the variant as designed. Bubble Card's `select` and slider `button` cards make a compact control panel for them.
 
 ## Test without controlling real devices
 
@@ -119,7 +151,7 @@ The package is published at [alws34/numorphism-homeassistant-theme](https://gith
 - **Too much depth:** reduce the offsets/blur in `soft-shadow-raised` and `soft-shadow-small` near the top of the theme. Keep upper-left highlights and lower-right shadows in both modes. Presses use `soft-shadow-inset`, and `soft-shadow-inset-deep` for surfaces at least 80px in both directions (whole cards), so a large card sinks as visibly as a small pill.
 - **Wrong canvas:** clear the view's wallpaper override or use `background: var(--lovelace-background)`.
 - **Raised cards but flat icons/controls:** verify card-mod is loaded through the exact `extra_module_url`, then refresh. The base theme works without card-mod, but its extra surface styling does not.
-- **A clickable element does not press inward:** verify the module loads. In the browser console, `window.__neumorphismPress` must print `true`; if it is `undefined`, open `/local/neumorphism-press.js?v=10` in a tab — a 404 means the file is missing from `/config/www/` (a newly created `www` folder also needs an HA restart). Badges in the view's badge row still press without it (theme CSS), but badges wrapped in `mod-card`, Bubble buttons, and the ± rockers do not. The module follows the event path through open shadow roots and briefly changes the shadow of the innermost element the frontend renders as clickable (computed `cursor: pointer`), or of the raised card that element mostly covers, which covers default entity rows, tiles, badges, chips, and any card tap target. It restores existing inline styles on release, cancellation, or window blur and leaves actions unchanged. Closed shadow roots and cross-origin embedded pages remain outside its reach.
+- **A clickable element does not press inward:** verify the module loads. In the browser console, `window.__neumorphismPress` must print `true`; if it is `undefined`, open `/local/neumorphism-press.js?v=10` in a tab — a 404 means the file is missing from `/config/www/` (a newly created `www` folder also needs an HA restart). Badges in the view's badge row still press without it (theme CSS), but badges wrapped in `mod-card`, Bubble buttons, and the ± rockers do not. The module follows the event path through open shadow roots and briefly changes the shadow of the innermost element the frontend renders as clickable (computed `cursor: pointer`), or of the raised card that element mostly covers, which covers default entity rows, tiles, badges, chips, and any card tap target. A card styled with no fill and no shadow (a button-card that only draws a round power button or a pill inside itself) is treated as a tap area: the drawn button sinks, keeping its own round shape, rather than the card's invisible rectangle, and the card's ripple is muted. It restores existing inline styles on release, cancellation, or window blur and leaves actions unchanged. Closed shadow roots and cross-origin embedded pages remain outside its reach.
 - **Text is unreadable in dialogs on iOS (Safari or the Companion app), intermittently:** this is a Home Assistant core bug (`frontend/src/state/themes-mixin.ts`) — for any non-"default" theme resolved to light mode, HA sets `<meta name="color-scheme">` to `"dark light"` instead of `"light"`. WebKit uses that hint for native form-control colors independently of the page's CSS, so sliders/switches/inputs inside dialogs can render dark-native while the page itself is light. `neumorphism-press.js?v=10` now corrects this meta tag whenever Neumorphism is active, derived from the actually-applied text color, so it self-heals even if HA never rewrites the tag. Verify the resource URL was bumped to `?v=10` and hard-refresh the Companion app once after updating.
 - **Only one card differs:** inspect its local `styles`, `card_mod`, background, and Bubble module settings. Explicit card overrides can take precedence over the theme.
 - **Mode does not follow your device:** choose **Auto**, remove a per-card mode override, and check the companion app's appearance setting. `frontend.set_theme` selects a default theme for a mode; it does not force every user's current light/dark preference.

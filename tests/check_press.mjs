@@ -285,4 +285,30 @@ for (const tag of ['mushroom-input-number']) {
 }
 assert.match(deepCss('mushroom-number-value-control'), /mushroom-slider \{[^}]*--soft-shadow-inset/);
 
-console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, chromeless cards press the button drawn inside, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles');
+// Live knobs: the helpers become --neumorphism-* on <html>; the palette helper
+// switches between its variants only for users already on one of them.
+const knob = (name) => htmlElement.style.getPropertyValue(name);
+assert.deepEqual([...subscription.message.entity_ids].sort(),
+  ['input_number.neumorphism_card_opacity', 'input_number.neumorphism_gradient', 'input_select.neumorphism_palette']);
+assert.equal(knob('--neumorphism-gradient'), '');
+subscription.callback({ a: {
+  'input_select.neumorphism_palette': { s: 'Ember', a: { options: ['Ember', 'Sunset', 'Aurora'] } },
+  'input_number.neumorphism_gradient': { s: '40.0' },
+  'input_number.neumorphism_card_opacity': { s: '150' },
+} });
+assert.equal(knob('--neumorphism-gradient'), '40%');
+assert.equal(knob('--neumorphism-card-fill'), '100%');
+assert.equal(themeEvents.length, 0);
+assert.match(storage.get('neumorphism-knobs'), /"gradient":"40.0"/);
+subscription.callback({ c: { 'input_select.neumorphism_palette': { '+': { s: 'Sunset' } } } });
+assert.equal(themeEvents.length, 1);
+assert.equal(themeEvents[0].type, 'settheme');
+assert.equal(themeEvents[0].detail.theme, 'Neumorphism Sunset');
+subscription.callback({ c: { 'input_number.neumorphism_gradient': { '+': { s: 'unavailable' } } } });
+assert.equal(knob('--neumorphism-gradient'), '40%');
+homeAssistant.hass.themes.theme = 'Neumorphism Peach';
+subscription.callback({ c: { 'input_select.neumorphism_palette': { '+': { s: 'Aurora' } } } });
+assert.equal(themeEvents.length, 1);
+assert.equal(homeAssistant.hass.themes.theme, 'Neumorphism Peach');
+
+console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, chromeless cards press the button drawn inside, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles, live knobs');

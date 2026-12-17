@@ -84,7 +84,13 @@ GRADIENT_PALETTE = {"lovelace-background", "primary-background-color", "secondar
                     "ha-card-background", "card-background-color", "ha-dialog-surface-background",
                     "paper-listbox-background-color", "ha-color-surface-default", "clear-background-color",
                     "sidebar-background-color", "bubble-pop-up-main-background-color", "mdc-theme-surface",
-                    "soft-popup-surface", "soft-popup-image"}
+                    "soft-popup-surface", "soft-popup-image", "soft-gradient-veil"}
+# Live knobs (frontend/neumorphism-press.js) for the gradient variants. The
+# variants read them with as-designed fallbacks: card fill 0% and gradient 100%.
+CARD = re.compile(r"color-mix\(in srgb, var\(--card-background-color\) var\(--neumorphism-card-fill, 0%\), (rgba\([^)]*\))\)")
+VEIL = "color-mix(in srgb, var(--primary-background-color) calc(100% - var(--neumorphism-gradient, 100%)), transparent)"
+VEILED = "linear-gradient(var(--soft-gradient-veil), var(--soft-gradient-veil)), "
+KNOB_STEPS = (0, 0.5, 1)
 
 
 def flatten(color, under):
@@ -95,6 +101,59 @@ def flatten(color, under):
     a = float(m[4])
     base = [int(under[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(a * int(c) + (1 - a) * b):02x}" for c, b in zip(m.groups()[:3], base))
+
+
+def mix(a, b, t):
+    """t of hex colour a over hex colour b."""
+    return "#" + "".join(f"{round(t * int(a[i:i + 2], 16) + (1 - t) * int(b[i:i + 2], 16)):02x}" for i in (1, 3, 5))
+
+
+def check_knobs(name, mode, palette):
+    """The knobs never make text harder to read than the variant as designed.
+
+    The page is modelled by the stops of the variant's base linear gradient;
+    radial glows are corner decoration and stay out of the model. Strength s
+    lays the page colour over the gradient at 1 - s (the veil); card opacity f
+    mixes the solid card colour into the see-through surface. At every knob
+    step, text on cards (and on recessed wells in them) keeps 4.5:1, or at
+    least the contrast it has as designed (s = 100%, f = 0%); body text on
+    cards always keeps 4.5:1.
+    """
+    surface = CARD.fullmatch(palette["soft-surface"])
+    assert surface and palette["ha-card-background"] == palette["soft-surface"], (name, mode, "card knob")
+    assert palette["soft-gradient-veil"] == VEIL, (name, mode)
+    for key in ("lovelace-background", "soft-popup-image"):
+        assert palette[key].startswith(VEILED), (name, mode, key)
+    page, solid = palette["primary-background-color"], palette["card-background-color"]
+    base = palette["lovelace-background"].rsplit("linear-gradient(", 1)[1]
+    stops = re.findall(r"#[0-9a-fA-F]{6}", base)
+    assert stops, (name, mode, "no gradient stops")
+
+    def ratios(s, f, stop):
+        card = mix(solid, flatten(surface[1], mix(stop, page, s)), f)
+        out = {}
+        for text in ("primary-text-color", "secondary-text-color", "primary-color", "error-color",
+                     "warning-color", "success-color", "info-color"):
+            out[text, "card"] = contrast(palette[text], card)
+            out[text, "recess"] = contrast(palette[text], flatten(palette["soft-recess"], card))
+        for text in ("primary-text-color", "secondary-text-color"):
+            out[text, "active"] = contrast(palette[text], flatten(palette["soft-active-surface"], card))
+        out["soft-control-edge", "card"] = contrast(palette["soft-control-edge"], card)
+        return out
+
+    worst = 99
+    for stop in stops:
+        designed = ratios(1, 0, stop)
+        for s in KNOB_STEPS:
+            for f in KNOB_STEPS:
+                for (text, under), ratio in ratios(s, f, stop).items():
+                    need = 3 if text == "soft-control-edge" else 4.5
+                    body = text in ("primary-text-color", "secondary-text-color") and under == "card"
+                    floor = need if body else min(need, designed[text, under] - 0.005)
+                    assert ratio >= floor, (name, mode, f"gradient {s:.0%}", f"card {f:.0%}", stop, text, under, ratio)
+                    if text != "soft-control-edge":
+                        worst = min(worst, ratio)
+    print(f"{mode}: knobs (gradient x card opacity over {len(stops)} stops) never lower contrast; min {worst:.2f}:1")
 
 
 for name, theme in themes.items():
@@ -112,6 +171,9 @@ for name, theme in themes.items():
   
     for mode, palette in theme["modes"].items():
         if name in GRADIENT:
+            check_knobs(name, mode, palette)
+            # As designed (knobs at their fallbacks): the plain see-through surface.
+            palette = palette | {"soft-surface": CARD.fullmatch(palette["soft-surface"])[1]}
             page = palette["primary-background-color"]
             palette = {k: flatten(v, flatten(palette["soft-surface"], page)) if k != "soft-surface" else flatten(v, page)
                        for k, v in palette.items()}
