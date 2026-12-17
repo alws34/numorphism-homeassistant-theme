@@ -375,3 +375,101 @@
   window.addEventListener('pageshow', syncColorScheme);
 })();
 
+// Live knobs for the gradient variants (Ember, Sunset, Aurora). Optional: they
+// act only if these helpers exist, and every open screen follows them live.
+//   input_select.neumorphism_palette — options are variant names ("Sunset"
+//     means "Neumorphism Sunset"). Picking one switches the theme of anyone
+//     already using one of those variants, through Home Assistant's own theme
+//     setting (saved to their profile). Other themes are left alone.
+//   input_number.neumorphism_gradient — 0–100: page gradient strength
+//     (100 = as designed, 0 = a flat page).
+//   input_number.neumorphism_card_opacity — 0–100: cards from as designed
+//     (0, see-through) to solid (100).
+// The numbers become --neumorphism-gradient and --neumorphism-card-fill on
+// <html>. The variants read them with as-designed fallbacks, so without this
+// module or the helpers they look exactly the same.
+(() => {
+  const ENTITIES = {
+    palette: 'input_select.neumorphism_palette',
+    gradient: 'input_number.neumorphism_gradient',
+    cardOpacity: 'input_number.neumorphism_card_opacity',
+  };
+  const PROPERTIES = { gradient: '--neumorphism-gradient', cardOpacity: '--neumorphism-card-fill' };
+  const STORE = 'neumorphism-knobs';
+  // The last numbers are cached per device, so the first paint already uses them.
+  const knobs = {};
+  try {
+    Object.assign(knobs, JSON.parse(localStorage.getItem(STORE) || '{}'));
+  } catch (error) {
+    /* private mode or blocked storage: as designed until the helpers load */
+  }
+
+  function applyNumbers() {
+    const style = document.documentElement.style;
+    for (const [knob, property] of Object.entries(PROPERTIES)) {
+      const number = Number.parseFloat(knobs[knob]);
+      if (Number.isFinite(number)) style.setProperty(property, `${Math.min(100, Math.max(0, number))}%`);
+      else style.removeProperty(property);
+    }
+  }
+
+  function applyPalette() {
+    const homeAssistant = document.querySelector('home-assistant');
+    const current = homeAssistant?.hass?.themes?.theme;
+    const family = (knobs.options || []).map((option) => `Neumorphism ${option}`);
+    const wanted = `Neumorphism ${knobs.palette}`;
+    if (current === wanted || !family.includes(current) || !family.includes(wanted)) return;
+    // The event Home Assistant's theme picker uses: applies the theme now and
+    // stores it in the user's profile, so their other devices follow.
+    homeAssistant.dispatchEvent(new CustomEvent('settheme', { detail: { theme: wanted } }));
+  }
+
+  function onEntities(message) {
+    let changed = false;
+    const read = (entityId, entity) => {
+      const knob = Object.keys(ENTITIES).find((key) => ENTITIES[key] === entityId);
+      if (!knob || !entity) return;
+      if (entity.s !== undefined && entity.s !== 'unavailable' && entity.s !== 'unknown') {
+        knobs[knob] = entity.s;
+        changed = true;
+      }
+      if (knob === 'palette' && Array.isArray(entity.a?.options)) {
+        knobs.options = entity.a.options;
+        changed = true;
+      }
+    };
+    for (const [entityId, entity] of Object.entries(message.a || {})) read(entityId, entity);
+    for (const [entityId, change] of Object.entries(message.c || {})) read(entityId, change['+']);
+    if (!changed) return;
+    applyNumbers();
+    applyPalette();
+    try {
+      localStorage.setItem(STORE, JSON.stringify(knobs));
+    } catch (error) {
+      /* not cached: the helpers are read again on the next load */
+    }
+  }
+
+  let subscribed = false;
+  function subscribe() {
+    const connection = document.querySelector('home-assistant')?.hass?.connection;
+    if (!connection) {
+      setTimeout(subscribe, 500);
+      return;
+    }
+    if (subscribed) return;
+    subscribed = true;
+    // subscribe_entities works for non-admin users and HA's websocket client
+    // renews it after a reconnect.
+    connection
+      .subscribeMessage(onEntities, { type: 'subscribe_entities', entity_ids: Object.values(ENTITIES) })
+      .catch(() => {
+        subscribed = false;
+        setTimeout(subscribe, 5000);
+      });
+  }
+
+  applyNumbers();
+  subscribe();
+  window.__neumorphismKnobs = knobs;
+})();
