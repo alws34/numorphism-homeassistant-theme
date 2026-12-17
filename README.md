@@ -18,9 +18,9 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
        - /local/neumorphism-press.js?v=10
    ```
 
-   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.1/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
+   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.2/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
 
-   Use the tag of the theme release you installed through HACS (the latest is `v1.2.1`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
+   Use the tag of the theme release you installed through HACS (the latest is `v1.2.2`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
 
    **Use your actual card-mod resource URL.** Find it under **Settings → Dashboards → ⋮ → Resources**. If its URL has a `?hacstag=...` suffix, copy that exact URL into `extra_module_url` too. Retain the HACS-managed resource entry and keep both URLs identical after updates. See [card-mod installation](https://github.com/thomasloven/lovelace-card-mod#installation).
 
@@ -31,7 +31,7 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
 
 The same file also installs five colour variants: **Neumorphism Peach**, **Neumorphism Sage**, **Neumorphism Rose**, **Neumorphism Sand** and **Neumorphism Graphite**. They reuse the base theme's material and card-mod rules through a YAML merge (`<<: *neumorphism`) and only replace the palette under `modes:`, so each still follows **Auto / Light / Dark**. Pick one in your profile or with `theme:` on a view. Use the variant's exact name in `theme:` and keep its `card-mod-theme` line unchanged.
 
-Three **gradient variants** — **Neumorphism Ember** (amber glow), **Neumorphism Sunset** (peach to dusk blue) and **Neumorphism Aurora** (an amber band) — put slightly see-through soft cards over a strong gradient page; menus, dialogs and pop-ups get their own solid or tinted surface. **Neumorphism Glass** keeps the base palette and turns the cards into milky glass over soft colour glows.
+Three **gradient variants** — **Neumorphism Ember** (amber glow), **Neumorphism Sunset** (peach to dusk blue) and **Neumorphism Aurora** (an amber band) — put slightly see-through soft cards over a strong gradient page; menus, dialogs and pop-ups get their own solid or tinted surface.
 
 ### Live knobs for the gradient variants
 
