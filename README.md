@@ -18,9 +18,9 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
        - /local/neumorphism-press.js?v=10
    ```
 
-   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.2/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
+   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.3/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
 
-   Use the tag of the theme release you installed through HACS (the latest is `v1.2.2`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
+   Use the tag of the theme release you installed through HACS (the latest is `v1.2.3`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
 
    **Use your actual card-mod resource URL.** Find it under **Settings → Dashboards → ⋮ → Resources**. If its URL has a `?hacstag=...` suffix, copy that exact URL into `extra_module_url` too. Retain the HACS-managed resource entry and keep both URLs identical after updates. See [card-mod installation](https://github.com/thomasloven/lovelace-card-mod#installation).
 
@@ -118,7 +118,7 @@ The supplied dashboard has 109 Bubble cards, 55 Mushroom cards, and 12 Mushroom 
 | Components in the supplied dashboard | Treatment |
 | --- | --- |
 | Native tiles, entities, gauges, clocks, weather, history, alarm panel, to-do, picture cards | Shared raised card surface, palette, state colors, rounded geometry; native control groups get recessed surfaces. |
-| Native thermostat / climate card, modern more-info controls | `ha-control-*` family themed: recessed circular-slider track and mode selector, raised stepper buttons, a raised ± number bar with round raised buttons, accent-colored active fill. The circular slider is an SVG stroke, so it gets a solid recess color rather than a true inset shadow. |
+| Native thermostat / climate card, modern more-info controls | `ha-control-*` family themed: recessed circular-slider track and mode selector, raised stepper buttons, a raised ± number bar with round raised buttons, accent-colored active fill, and ink that follows the fill on selected options, toggles and active buttons (see Text on filled surfaces). The circular slider is an SVG stroke, so it gets a solid recess color rather than a true inset shadow. |
 | Mushroom entity, template, light, number, update | Raised cards/icon containers and styled exposed control surfaces. Current template cards use HA tile styling; classic cards use Mushroom variables. Number (buttons mode) and climate ± controls are a raised pill with round raised buttons that rocks toward the pressed side like a switch; the number slider mode stays recessed. |
 | Mushroom chips and template badges | Individual raised pills; the chip row itself remains transparent. |
 | Bubble buttons, sliders, sub-buttons, media players, separators, pop-ups | Bubble theme variables plus scoped card-mod CSS; raised interactive surfaces (round raised media buttons), quieter separators, themed menus and opaque pop-up surfaces. Slider buttons (e.g. a volume slider) stay raised like other buttons; compact sub-button sliders are recessed tracks. Pressing a Bubble button sinks its visible pill; the accent-filled play button presses in with a neutral shade instead of a grey smudge. |
@@ -133,6 +133,23 @@ The supplied dashboard has 109 Bubble cards, 55 Mushroom cards, and 12 Mushroom 
 **Press feedback is not limited to that list.** With `neumorphism-press.js` loaded, the inset press effect applies to any element the frontend renders as clickable (computed `cursor: pointer`) — default entity rows, tiles, native and Mushroom badges, chips, Bubble actions, and cards with a `tap_action` — regardless of card type, including cards wrapped in card-mod's `mod-card` (for example a Mushroom template badge used as a card). What sinks is what looks like the button: a tap on an HA tile, a Mushroom entity/template card, or a Bubble button sinks the whole raised card or pill (not the invisible tap layer or the inner content area, and not an icon inside it); a Bubble switch that is on sinks with its accent fill; rows inside a larger card (entities card) sink on their own as a rounded well. Inline text links and non-clickable elements are left alone.
 
 The ± rockers and Bubble button presses live inside component shadow roots, so they need `neumorphism-press.js`; the theme's CSS alone cannot reach them. Tune the rocker with `soft-rocker-tilt` (default `12deg`) and `soft-rocker-perspective` (default `150cqw`, relative to the control's width) at the top of the theme.
+
+### Text on filled surfaces
+
+Text and icons on a filled surface follow the fill: on a light fill (the amber accent, a yellow light, a light grey "off" thumb) they take a deep shade of the fill's own hue, the theme's dark ink; on a dark fill they are white. It covers the selected option of mode pickers, the more-info toggle and active state buttons (`ha-control-select`, `ha-control-switch`, `ha-control-button`; needs `neumorphism-press.js`) and Bubble sub-buttons that are on (Bubble judges its ink from the fill colour alone, so on the theme's see-through accent it used to pick dark ink on a dark pill, or white on a light one). It needs a browser with CSS relative colours (Chrome/Android WebView 119+, Safari/iOS 18+); older ones keep Home Assistant's white.
+
+Custom cards that paint their own fill opt in by naming it in `--soft-fill`, next to the background they already set; the theme then chooses the ink and overrides the card's own text colour:
+
+```yaml
+# button-card custom field
+b: '[[[ return `<span style="background:${col};--soft-fill:${col};color:#fff">On</span>`; ]]]'
+```
+
+A card's own text colours picked for a dark page (cream, light grey, bright green) can be kept readable in light mode by wrapping them, which leaves dark mode unchanged and caps their lightness in light mode (`soft-text-max-lightness`, 0.45–0.48 depending on the palette):
+
+```yaml
+b: '[[[ return `<span style="color:oklch(from #22c55e min(l, var(--soft-text-max-lightness, 1)) c h)">Locked</span>`; ]]]'
+```
 
 **A YAML theme cannot guarantee every internal element of every third-party card.** Hard-coded inline styles, closed shadow roots, canvases, and cross-origin iframes are outside the common theme interface. This package styles the exposed surfaces and preserves state/action semantics. The specialized cards above still need a visual pass on your installation with their real data.
 

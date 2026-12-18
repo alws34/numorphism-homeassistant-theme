@@ -269,7 +269,33 @@
     }
     @media (prefers-reduced-motion: reduce) { .container { transition: none; } }
   `;
+  // Ink follows fill (same formula as the theme's card-mod rule): on a light
+  // fill, a deep shade of the fill's own hue; on a dark one, white. A
+  // see-through fill is judged over the card (--soft-surface-lightness).
+  // Home Assistant paints these controls' icons and labels plain white
+  // whatever the fill, so on the light state colours of a dark theme (amber,
+  // yellow, light grey) they vanish. Wrapped in @supports so browsers without
+  // relative colours keep Home Assistant's white.
+  const BASE_L = 'var(--soft-surface-lightness, 0.3)';
+  const ink = (fill) =>
+    `oklch(from ${fill} clamp(0.22, (0.58 - (l * alpha + (1 - alpha) * ${BASE_L})) * 1000, 1) ` +
+    `clamp(0, (l * alpha + (1 - alpha) * ${BASE_L} - 0.58) * 1000, c * 0.3) h / 1)`;
+  const INK = (css) => `@supports (color: oklch(from red l c h / 1)) { ${css} }`;
   const DEEP_STYLES = {
+    // More-info's big toggle: the thumb is filled with the on/off colour.
+    'ha-control-switch': INK(`
+      .switch .button { color: ${ink('var(--control-switch-off-color)')}; }
+      .switch[checked] .button { color: ${ink('var(--control-switch-on-color)')}; }
+    `),
+    // Mode pickers (climate, fan, tile select features): the selected option.
+    'ha-control-select': INK(`
+      .option.selected { color: ${ink('var(--control-select-color)')}; }
+    `),
+    // Active state buttons (lock, cover, assumed-state toggles): HA sets the
+    // icon to white from the parent; !important inside the shadow root wins.
+    'ha-control-button': INK(`
+      :host(.active) { --control-button-icon-color: ${ink('var(--control-button-background-color)')} !important; }
+    `),
     'mushroom-input-number': ROCKER,
     // HA's numeric tile feature: a raised bar with round raised ± buttons
     // (no rocker; tilting a full-width bar looked wrong).

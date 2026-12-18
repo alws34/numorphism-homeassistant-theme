@@ -281,6 +281,17 @@ const deepCss = (tag) => componentClasses.get(tag)?.elementStyles.map((sheet) =>
 assert.match(deepCss('ha-control-number-buttons'), /:host \{[^}]*box-shadow: var\(--soft-shadow-small\)/);
 assert.match(deepCss('ha-control-number-buttons'), /\.button \{[^}]*border-radius: 50%[^}]*box-shadow: var\(--soft-shadow-small\)/);
 assert.doesNotMatch(deepCss('ha-control-number-buttons'), /transform/);
+
+// Ink follows fill: HA's white icons/labels on filled controls take the ink
+// computed from the fill, only where relative colours are supported.
+const INK = (fill) => `oklch(from ${fill} clamp(0.22, (0.58 - (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3))) * 1000, 1) clamp(0, (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3) - 0.58) * 1000, c * 0.3) h / 1)`;
+for (const tag of ['ha-control-switch', 'ha-control-select', 'ha-control-button']) {
+  assert.match(deepCss(tag), /^@supports \(color: oklch\(from red l c h \/ 1\)\) \{/, tag);
+}
+assert.ok(deepCss('ha-control-switch').includes(`.switch .button { color: ${INK('var(--control-switch-off-color)')}; }`));
+assert.ok(deepCss('ha-control-switch').includes(`.switch[checked] .button { color: ${INK('var(--control-switch-on-color)')}; }`));
+assert.ok(deepCss('ha-control-select').includes(`.option.selected { color: ${INK('var(--control-select-color)')}; }`));
+assert.ok(deepCss('ha-control-button').includes(`:host(.active) { --control-button-icon-color: ${INK('var(--control-button-background-color)')} !important; }`));
 for (const tag of ['mushroom-input-number']) {
   assert.match(deepCss(tag), /\.container \{[^}]*box-shadow: var\(--soft-shadow-small\)/);
   assert.match(deepCss(tag), /\.button \{[^}]*box-shadow: var\(--soft-shadow-small\)/);
@@ -315,4 +326,4 @@ subscription.callback({ c: { 'input_select.neumorphism_palette': { '+': { s: 'Au
 assert.equal(themeEvents.length, 1);
 assert.equal(homeAssistant.hass.themes.theme, 'Neumorphism Peach');
 
-console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, chromeless cards press the button drawn inside, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles, live knobs');
+console.log('PASS: explicit + generic clickable surfaces, inline links skipped, keyboard scope, cancellation, blur, disabled, theme opt-in, exact style restoration, pressed marker, inherited-cursor icons skipped, raised card under tap layers/state items, opaque layers, rounded rows, inline-flex buttons, decorative content ignored, nested raised buttons, chromeless cards press the button drawn inside, deep inset on big cards, disabled ancestors (ha-sortable) ignored, decorations sink with their card, ± rocker styles, ink on filled HA controls, live knobs');
