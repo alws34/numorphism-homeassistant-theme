@@ -87,3 +87,22 @@ palettes:
 Bubble pill redirect, and the injected rocker styles. These are stand-in checks,
 not a live Home Assistant session; confirm on the installation that
 `window.__neumorphismPress` is `true`.
+
+## v1.2.5 — icon colour
+
+`tests/check_theme.py` now also checks the icon palette: every `ic-*` on and
+off colour reaches 3:1 (WCAG 1.4.11, non-text) against the main and recessed
+surfaces of every variant and mode, see-through gradient surfaces flattened
+over their page. The lowest pair is 3.20:1 (light) and 4.52:1 (dark).
+`node tests/check_press.mjs` still passes with the icon module appended (its
+stand-in `ha-icon` class has no prototype, which the module tolerates).
+
+Checked on a live Home Assistant 2026.12 install (390px phone viewport, dark
+and light): main view, `#home` (Home / A/C / TV), `#servers_b` and `#remote_ha`.
+Icons drawn before the module loaded (it loads with the dashboard) are picked
+up by a sweep, and view-tab / sidebar icons stay neutral. Nothing is cut off;
+the tab circles sit about 2px from their labels.
+Header, separator and tab icons take their category colour on a tinted circle;
+selected tabs, active A/C modes and filled chips keep the ink-on-fill colour;
+Bubble buttons and button-card templates that pass `data-ic-state` show on as
+full colour with a stronger circle and off as muted without one.

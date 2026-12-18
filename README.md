@@ -15,12 +15,12 @@ Runtime: one YAML theme plus **card-mod**, with a small press-feedback module fo
      themes: !include_dir_merge_named themes
      extra_module_url:
        - /hacsfiles/lovelace-card-mod/card-mod.js
-       - /local/neumorphism-press.js?v=10
+       - /local/neumorphism-press.js?v=11
    ```
 
-   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.4/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
+   **No file access?** Instead of copying the press module, add it under **Settings → Dashboards → ⋮ → Resources** as a JavaScript module with the URL `https://cdn.jsdelivr.net/gh/alws34/numorphism-homeassistant-theme@v1.2.5/frontend/neumorphism-press.js`. It then loads with your dashboards (not on other HA pages).
 
-   Use the tag of the theme release you installed through HACS (the latest is `v1.2.4`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
+   Use the tag of the theme release you installed through HACS (the latest is `v1.2.5`), and change it in that resource URL every time you update the theme, so the module and the theme YAML stay on the same release. Always use an exact release tag: never a branch name such as `@main`, and never a partial version such as `@v1`, because jsDelivr caches those and you can't tell which version loaded. After changing the URL, force-close the Companion app and check `window.__neumorphismPress` (see Troubleshooting).
 
    **Use your actual card-mod resource URL.** Find it under **Settings → Dashboards → ⋮ → Resources**. If its URL has a `?hacstag=...` suffix, copy that exact URL into `extra_module_url` too. Retain the HACS-managed resource entry and keep both URLs identical after updates. See [card-mod installation](https://github.com/thomasloven/lovelace-card-mod#installation).
 
@@ -150,6 +150,19 @@ A card's own text colours picked for a dark page (cream, light grey, bright gree
 ```yaml
 b: '[[[ return `<span style="color:oklch(from #22c55e min(l, var(--soft-text-max-lightness, 1)) c h)">Locked</span>`; ]]]'
 ```
+
+### Icon colour
+
+With `neumorphism-press.js` loaded, icons are coloured by what they show, on a soft tinted circle in their own colour: heat and boilers **Ember**, lights **Candle**, power **Lime**, locks and alarms **Jade**, cleaning **Mint**, network and servers **Teal**, A/C, water and weather **Ice**, media **Violet**, cameras and photos **Rose**, pets **Caramel**; home and navigation keep the accent. Controls (power, ±, arrows, play) keep the plain ink. The category comes from the icon's name, so it works in any card that draws `<ha-icon>` (Bubble, button-card templates, paper-buttons-row, …). Icons a card colours itself (status green/amber/red) keep their colour, and icons on a filled chip, a selected tab or a coloured pill keep the theme's ink. Home Assistant's own tiles, badges and more-info follow the per-domain `state-*-color` variables, which the theme now takes from the same palette.
+
+Each mode defines the palette as `ic-<name>` and a muted `ic-<name>-off` (every pair passes 3:1 on the card surfaces; `tests/check_theme.py` checks it). Cards that know an entity's state can say so, on the icon or on any element around it:
+
+```yaml
+# button-card custom field: full colour and a stronger circle when on; muted, no circle when off; grey when unavailable
+b: '[[[ return `<ha-icon icon="mdi:robot-vacuum" data-ic-state="${entity.state === 'cleaning' ? 'on' : 'off'}"></ha-icon>`; ]]]'
+```
+
+`data-ic="teal"` picks the category (`data-ic=""` opts an icon out), and `--ic` / `--ic-strength` override the colour and its strength from a card's styles (Bubble: `styles: ".bubble-icon { --ic: var(--ic-caramel); }"`). Bubble cards follow their entity on their own: on is the full colour on a stronger circle, off is muted with no circle.
 
 **A YAML theme cannot guarantee every internal element of every third-party card.** Hard-coded inline styles, closed shadow roots, canvases, and cross-origin iframes are outside the common theme interface. This package styles the exposed surfaces and preserves state/action semantics. The specialized cards above still need a visual pass on your installation with their real data.
 
