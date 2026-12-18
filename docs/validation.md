@@ -98,7 +98,10 @@ over their page. The lowest pair is 3.20:1 (light) and 4.52:1 (dark).
 stand-in `ha-icon` class has no prototype, which the module tolerates).
 
 Checked on a live Home Assistant 2026.12 install (390px phone viewport, dark
-and light): main view, `#home` (Home / A/C / TV), `#servers_b` and `#mango`.
+and light): main view, `#home` (Home / A/C / TV), `#servers_b` and `#remote_ha`.
+Icons drawn before the module loaded (it loads with the dashboard) are picked
+up by a sweep, and view-tab / sidebar icons stay neutral. Nothing is cut off;
+the tab circles sit about 2px from their labels.
 Header, separator and tab icons take their category colour on a tinted circle;
 selected tabs, active A/C modes and filled chips keep the ink-on-fill colour;
 Bubble buttons and button-card templates that pass `data-ic-state` show on as
