@@ -14,6 +14,13 @@ Neumorphism: &neumorphism
   # How far a ± control rocks toward the pressed side (needs neumorphism-press.js).
   soft-rocker-tilt: 12deg
   soft-rocker-perspective: 150cqw
+  # Two per-palette numbers (in modes below), both OKLab lightness:
+  # soft-surface-lightness is the card's, so ink on a see-through fill can be
+  # judged over it (card-mod-card, neumorphism-press.js). soft-text-max-
+  # lightness caps a custom card's own text colour when the card wraps it as
+  # oklch(from X min(l, var(--soft-text-max-lightness, 1)) c h): 1 in dark mode
+  # (no change), lower in light mode, so a colour picked for a dark page
+  # (cream, light grey, bright green) still reads on a light one.
 
   # Home Assistant surfaces, including the current semantic color system.
   primary-background-color: var(--soft-surface)
@@ -292,6 +299,23 @@ Neumorphism: &neumorphism
     }
     .bubble-state { opacity: 1; }
     .bubble-sub-button { --bubble-accent-color: var(--soft-active-surface); }
+    /* Ink follows fill: text and icons on a filled surface take a deep shade
+       of the fill's own hue when the fill is light (the theme's dark ink on
+       amber) and white when it is dark, so nothing light sits on a light fill.
+       A see-through fill is judged over the card (soft-surface-lightness).
+       Bubble picks its sub-button ink from the fill colour alone and misjudges
+       the theme's see-through accent, so its sub-buttons use this too. Custom
+       cards opt in by setting --soft-fill to the colour they paint behind the
+       text (button-card: style="background:X;--soft-fill:X"). The same formula
+       is in neumorphism-press.js for Home Assistant's own controls. */
+    @supports (color: oklch(from red l c h / 1)) {
+      [style*="--soft-fill"] {
+        color: oklch(from var(--soft-fill) clamp(0.22, (0.58 - (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3))) * 1000, 1) clamp(0, (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3) - 0.58) * 1000, c * 0.3) h / 1) !important;
+      }
+      .bubble-sub-button.background-on {
+        color: oklch(from var(--bubble-sub-button-light-background-color, var(--bubble-accent-color, var(--bubble-default-color))) clamp(0.22, (0.58 - (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3))) * 1000, 1) clamp(0, (l * alpha + (1 - alpha) * var(--soft-surface-lightness, 0.3) - 0.58) * 1000, c * 0.3) h / 1) !important;
+      }
+    }
     /* navbar-card 1.8 declares its --navbar-* variables on its own :host, so
        theme keys cannot reach them; set them on its container instead. */
     .navbar:has(> ha-card.navbar-card) {
@@ -417,6 +441,8 @@ Neumorphism: &neumorphism
       soft-edge: "#f5f8fb"
       soft-control-edge: "#788695"
       soft-scrim: "rgba(27, 39, 51, 0.38)"
+      soft-surface-lightness: "0.94"
+      soft-text-max-lightness: "0.47"
       primary-color: "#006d77"
       accent-color: "#006d77"
       primary-text-color: "#243446"
@@ -450,6 +476,8 @@ Neumorphism: &neumorphism
       soft-edge: "#354150"
       soft-control-edge: "#8191a5"
       soft-scrim: "rgba(8, 12, 18, 0.66)"
+      soft-surface-lightness: "0.29"
+      soft-text-max-lightness: "1"
       primary-color: "#70d6cf"
       accent-color: "#70d6cf"
       primary-text-color: "#edf3fa"
@@ -492,6 +520,8 @@ Neumorphism Peach:
       soft-edge: "#f9ece3"
       soft-control-edge: "#8e7c74"
       soft-scrim: "rgba(46, 31, 25, 0.38)"
+      soft-surface-lightness: "0.92"
+      soft-text-max-lightness: "0.45"
       primary-color: "#9e3f25"
       accent-color: "#9e3f25"
       primary-text-color: "#432c23"
@@ -525,6 +555,8 @@ Neumorphism Peach:
       soft-edge: "#493c37"
       soft-control-edge: "#918278"
       soft-scrim: "rgba(18, 14, 13, 0.66)"
+      soft-surface-lightness: "0.29"
+      soft-text-max-lightness: "1"
       primary-color: "#ffad8a"
       accent-color: "#ffad8a"
       primary-text-color: "#f4efec"
@@ -563,6 +595,8 @@ Neumorphism Sage:
       soft-edge: "#f0f3ef"
       soft-control-edge: "#708a74"
       soft-scrim: "rgba(25, 46, 29, 0.38)"
+      soft-surface-lightness: "0.93"
+      soft-text-max-lightness: "0.46"
       primary-color: "#3d6b48"
       accent-color: "#3d6b48"
       primary-text-color: "#234328"
@@ -596,6 +630,8 @@ Neumorphism Sage:
       soft-edge: "#38433a"
       soft-control-edge: "#7c9178"
       soft-scrim: "rgba(14, 17, 14, 0.66)"
+      soft-surface-lightness: "0.29"
+      soft-text-max-lightness: "1"
       primary-color: "#9ed3a8"
       accent-color: "#9ed3a8"
       primary-text-color: "#edf4ec"
@@ -634,6 +670,8 @@ Neumorphism Rose:
       soft-edge: "#f9f3f5"
       soft-control-edge: "#917881"
       soft-scrim: "rgba(46, 25, 32, 0.38)"
+      soft-surface-lightness: "0.93"
+      soft-text-max-lightness: "0.46"
       primary-color: "#a4395a"
       accent-color: "#a4395a"
       primary-text-color: "#43232e"
@@ -667,6 +705,8 @@ Neumorphism Rose:
       soft-edge: "#47393d"
       soft-control-edge: "#91787e"
       soft-scrim: "rgba(17, 13, 15, 0.66)"
+      soft-surface-lightness: "0.28"
+      soft-text-max-lightness: "1"
       primary-color: "#f6a3bb"
       accent-color: "#f6a3bb"
       primary-text-color: "#f4ecee"
@@ -705,6 +745,8 @@ Neumorphism Sand:
       soft-edge: "#f3f0e9"
       soft-control-edge: "#8c8072"
       soft-scrim: "rgba(46, 36, 25, 0.38)"
+      soft-surface-lightness: "0.93"
+      soft-text-max-lightness: "0.46"
       primary-color: "#855711"
       accent-color: "#855711"
       primary-text-color: "#433423"
@@ -738,6 +780,8 @@ Neumorphism Sand:
       soft-edge: "#433e38"
       soft-control-edge: "#918978"
       soft-scrim: "rgba(17, 16, 14, 0.66)"
+      soft-surface-lightness: "0.28"
+      soft-text-max-lightness: "1"
       primary-color: "#f0c479"
       accent-color: "#f0c479"
       primary-text-color: "#f4f1ec"
@@ -776,6 +820,8 @@ Neumorphism Graphite:
       soft-edge: "#f0f1f2"
       soft-control-edge: "#788191"
       soft-scrim: "rgba(25, 32, 46, 0.38)"
+      soft-surface-lightness: "0.92"
+      soft-text-max-lightness: "0.45"
       primary-color: "#aa390b"
       accent-color: "#aa390b"
       primary-text-color: "#232e43"
@@ -809,6 +855,8 @@ Neumorphism Graphite:
       soft-edge: "#373a3e"
       soft-control-edge: "#788191"
       soft-scrim: "rgba(14, 15, 16, 0.66)"
+      soft-surface-lightness: "0.27"
+      soft-text-max-lightness: "1"
       primary-color: "#fb9a5b"
       accent-color: "#fb9a5b"
       primary-text-color: "#eceef4"
@@ -849,6 +897,8 @@ Neumorphism Ember:
       soft-edge: "rgba(255,255,255,0.6)"
       soft-control-edge: "#827972"
       soft-scrim: "rgba(20, 24, 30, 0.38)"
+      soft-surface-lightness: "0.97"
+      soft-text-max-lightness: "0.48"
       primary-color: "#a35200"
       accent-color: "#a35200"
       primary-text-color: "#241c15"
@@ -897,6 +947,8 @@ Neumorphism Ember:
       soft-edge: "rgba(255,255,255,0.06)"
       soft-control-edge: "#97938f"
       soft-scrim: "rgba(4, 6, 9, 0.66)"
+      soft-surface-lightness: "0.24"
+      soft-text-max-lightness: "1"
       primary-color: "#ffab40"
       accent-color: "#ffab40"
       primary-text-color: "#f5f2ee"
@@ -950,6 +1002,8 @@ Neumorphism Sunset:
       soft-edge: "rgba(255,255,255,0.6)"
       soft-control-edge: "#827972"
       soft-scrim: "rgba(20, 24, 30, 0.38)"
+      soft-surface-lightness: "0.97"
+      soft-text-max-lightness: "0.48"
       primary-color: "#a35200"
       accent-color: "#a35200"
       primary-text-color: "#241c15"
@@ -998,6 +1052,8 @@ Neumorphism Sunset:
       soft-edge: "rgba(255,255,255,0.06)"
       soft-control-edge: "#97938f"
       soft-scrim: "rgba(4, 6, 9, 0.66)"
+      soft-surface-lightness: "0.24"
+      soft-text-max-lightness: "1"
       primary-color: "#ffab40"
       accent-color: "#ffab40"
       primary-text-color: "#f5f2ee"
@@ -1051,6 +1107,8 @@ Neumorphism Aurora:
       soft-edge: "rgba(255,255,255,0.6)"
       soft-control-edge: "#827972"
       soft-scrim: "rgba(20, 24, 30, 0.38)"
+      soft-surface-lightness: "0.97"
+      soft-text-max-lightness: "0.48"
       primary-color: "#a35200"
       accent-color: "#a35200"
       primary-text-color: "#241c15"
@@ -1099,6 +1157,8 @@ Neumorphism Aurora:
       soft-edge: "rgba(255,255,255,0.06)"
       soft-control-edge: "#97938f"
       soft-scrim: "rgba(4, 6, 9, 0.66)"
+      soft-surface-lightness: "0.24"
+      soft-text-max-lightness: "1"
       primary-color: "#ffab40"
       accent-color: "#ffab40"
       primary-text-color: "#f5f2ee"

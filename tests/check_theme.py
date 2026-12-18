@@ -1,5 +1,6 @@
 """Run: python3 -m pip install pyyaml tinycss2 && python3 tests/check_theme.py."""
 import json
+import math
 import re
 from pathlib import Path
 
@@ -45,6 +46,57 @@ def luminance(color):
 def contrast(a, b):
     light, dark = sorted((luminance(a), luminance(b)), reverse=True)
     return (light + .05) / (dark + .05)
+
+
+# Ink follows fill (theme card-mod rule + frontend/neumorphism-press.js): on a
+# fill of OKLab lightness above INK_SPLIT, a deep shade of the fill's hue
+# (lightness INK_DARK, INK_CHROMA of its chroma); below it, white. A
+# see-through fill is judged over the card (soft-surface-lightness).
+INK_DARK, INK_SPLIT, INK_CHROMA = 0.22, 0.58, 0.3
+BASE_L = "var(--soft-surface-lightness, 0.3)"
+INK_L = f"clamp({INK_DARK}, ({INK_SPLIT} - (l * alpha + (1 - alpha) * {{base}})) * 1000, 1)"
+INK_C = f"clamp(0, (l * alpha + (1 - alpha) * {{base}} - {INK_SPLIT}) * 1000, c * {INK_CHROMA}) h / 1)"
+# Variables a card sets on its own elements, not theme tokens.
+CARD_HOOKS = {"soft-fill"}
+# Home Assistant's state colours and common card fills the ink must handle.
+FILLS = ("#ffc107", "#ff9800", "#ff6f22", "#4caf50", "#f44336", "#2196f3", "#03a9f4", "#00bcd4", "#009688",
+         "#926bc7", "#6e41ab", "#3f51b5", "#e91e63", "#cddc39", "#ffeb3b", "#9e9e9e", "#795548",
+         "#22c55e", "#ef4444", "#3b82f6", "#f59e0b", "#ffffff", "#000000")
+
+
+def srgb_linear(c):
+    return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+
+
+def oklch(rgb):
+    r, g, b = (srgb_linear(c / 255) for c in rgb)
+    lms = (.4122214708 * r + .5363325363 * g + .0514459929 * b, .2119034982 * r + .6806995451 * g + .1073969566 * b,
+           .0883024619 * r + .2817188376 * g + .6299787005 * b)
+    l_, m_, s_ = (v ** (1 / 3) for v in lms)
+    lightness = .2104542553 * l_ + .7936177850 * m_ - .0040720468 * s_
+    a = 1.9779984951 * l_ - 2.4285922050 * m_ + .4505937099 * s_
+    b_ = .0259040371 * l_ + .7827717662 * m_ - .8086757660 * s_
+    return lightness, math.hypot(a, b_), math.atan2(b_, a)
+
+
+def from_oklch(lightness, chroma, hue):
+    a, b = chroma * math.cos(hue), chroma * math.sin(hue)
+    l_, m_, s_ = (lightness + .3963377774 * a + .2158037573 * b) ** 3, (lightness - .1055613458 * a - .0638541728 * b) ** 3, \
+        (lightness - .0894841775 * a - 1.2914855480 * b) ** 3
+    rgb = (4.0767416621 * l_ - 3.3077115913 * m_ + .2309699292 * s_, -1.2684380046 * l_ + 2.6097574011 * m_ - .3413193965 * s_,
+           -.0041960863 * l_ - .7034186147 * m_ + 1.7076147010 * s_)
+    out = [min(1, max(0, c)) for c in rgb]
+    out = [12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055 for c in out]
+    return "#" + "".join(f"{round(c * 255):02x}" for c in out)
+
+
+def ink(fill, base_l):
+    """The CSS formula, for an rgba()/hex fill over a card of OKLab lightness base_l."""
+    m = re.fullmatch(r"rgba\((\d+), ?(\d+), ?(\d+), ?([\d.]+)\)", fill)
+    rgb, alpha = ([int(x) for x in m.groups()[:3]], float(m[4])) if m else ([int(fill[i:i + 2], 16) for i in (1, 3, 5)], 1)
+    lightness, chroma, hue = oklch(rgb)
+    seen = lightness * alpha + (1 - alpha) * base_l
+    return from_oklch(max(INK_DARK, min((INK_SPLIT - seen) * 1000, 1)), max(0, min((seen - INK_SPLIT) * 1000, chroma * INK_CHROMA)), hue)
 
 
 def check_css(css):
@@ -179,7 +231,7 @@ for name, theme in themes.items():
             assert key not in trail, f"Variable cycle: {trail + (key,)}"
             def replace(match):
                 target = match[1]
-                assert not target.startswith("soft-") or target in merged, target
+                assert not target.startswith("soft-") or target in merged or target in CARD_HOOKS, target
                 return resolve(target, trail + (key,)) if target in merged else match[0]
             return re.sub(r"var\(--([\w-]+)\)", replace, merged[key])
         for key in merged:
@@ -194,7 +246,39 @@ for name, theme in themes.items():
         for text in ("primary-text-color", "secondary-text-color"):
             assert contrast(palette[text], palette["soft-active-surface"]) >= 4.5
         assert contrast(palette["soft-control-edge"], palette["soft-surface"]) >= 3
-        print(f"{mode}: text/status contrast >= {min(ratios):.2f}:1; on-accent and control edges pass")
+        # Ink on fills: the accent, the (see-through) active surface, and every
+        # state colour reach 4.5:1 or within 0.3 of the better of white and
+        # the theme's own on-accent ink.
+        raw = theme["modes"][mode]
+        base_l = float(raw["soft-surface-lightness"])
+        assert abs(base_l - oklch([int(palette["soft-surface"][i:i + 2], 16) for i in (1, 3, 5)])[0]) <= .02, (name, mode, "soft-surface-lightness")
+        inks = [contrast(ink(raw["primary-color"], base_l), palette["primary-color"]),
+                contrast(ink(raw["soft-active-surface"], base_l), palette["soft-active-surface"])]
+        assert min(inks) >= 4.5, (name, mode, "ink on accent / active surface", inks)
+        for fill in FILLS:
+            best = max(contrast("#ffffff", fill), contrast(palette["text-primary-color"], fill))
+            assert contrast(ink(fill, base_l), fill) >= min(4.5, best - .3), (name, mode, fill)
+        # Custom cards' own text colours, capped at soft-text-max-lightness.
+        cap = float(raw["soft-text-max-lightness"])
+        if mode == "dark":
+            assert cap == 1, (name, "dark mode leaves card colours alone")
+        else:
+            for colour in FILLS + ("#16a34a", "#6fd08c", "#c2bcb6", "#efe6dc", "#7cc7ff", "#ffcf94"):
+                lightness, chroma, hue = oklch([int(colour[i:i + 2], 16) for i in (1, 3, 5)])
+                capped = from_oklch(min(lightness, cap), chroma, hue)
+                for background in ("soft-surface", "soft-recess"):
+                    assert contrast(capped, palette[background]) >= 4.5, (name, mode, colour, background)
+        print(f"{mode}: text/status contrast >= {min(ratios):.2f}:1; on-accent, ink-on-fill ({min(inks):.2f}:1) and control edges pass")
+
+# The ink formula is written out in the theme's card-mod rule and in the press
+# module; both must match the model above.
+card_css = base["card-mod-card"]
+for fill in ("var(--soft-fill)", "var(--bubble-sub-button-light-background-color, var(--bubble-accent-color, var(--bubble-default-color)))"):
+    assert f"oklch(from {fill} {INK_L.format(base=BASE_L)} {INK_C.format(base=BASE_L)}" in card_css, fill
+press = (ROOT / "frontend" / "neumorphism-press.js").read_text()
+assert f"const BASE_L = '{BASE_L}';" in press
+assert INK_L.format(base="${BASE_L}") in press and INK_C.format(base="${BASE_L}") in press
+print("Ink-on-fill formula: theme card-mod rule and press module match the model")
 
 for key, value in theme.items():
     if key.startswith("card-mod-") and key != "card-mod-theme":
