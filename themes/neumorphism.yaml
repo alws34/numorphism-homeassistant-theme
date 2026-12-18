@@ -90,6 +90,9 @@ Neumorphism: &neumorphism
 
   # App chrome and dialogs use the same material as dashboard cards.
   app-header-background-color: var(--soft-surface)
+  # The Companion app reads this to pick dark or light status-bar text. It only
+  # parses hex/rgb, so it must resolve to a plain colour, never color-mix().
+  app-theme-color: var(--primary-background-color)
   app-header-text-color: var(--primary-text-color)
   app-header-selection-bar-color: var(--primary-color)
   sidebar-background-color: var(--soft-surface)
