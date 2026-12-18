@@ -502,3 +502,148 @@
   subscribe();
   window.__neumorphismKnobs = knobs;
 })();
+
+// Icon colour. Every <ha-icon> gets a category (data-ic) from its icon name,
+// and its glyph takes that category's hue from the theme (--ic-<category>) on
+// a soft tinted circle. Things get colour, controls (power, +/−, arrows, play)
+// keep the ink. Icons a card colours itself (status green/amber/red, Bubble's
+// on-state colour) keep their colour; icons on filled chips, selected tabs and
+// coloured pills keep the ink the theme gives them. Without the theme's
+// --ic-* palette (another theme) nothing changes.
+// Hints for card authors, on the icon or any element around it:
+//   data-ic="teal"              choose the category (data-ic="" opts out)
+//   data-ic-state="on|off|unavailable"   state-driven: full colour and a
+//                                        stronger circle / muted, no circle / grey
+//   --ic: <colour>              any colour; --ic-strength: 0%–100% (default 100%)
+(() => {
+  const RULES = [
+    ['err', /^(lock-open|door-open|shield-off|alarm-bell|alert)/],
+    ['accent', /^(home|home-outline|home-variant(-outline)?|home-heart|home-account|home-lightning-bolt(-outline)?)$/],
+    ['ember', /(white-balance-sunny|asterisk|water-boiler|boiler|water-thermometer|thermometer|fire|radiator|kettle|heat-wave|hot-tub|shower|stove)/],
+    ['ice', /(air-conditioner|snowflake|hvac|^fan|water|humidity|weather-(?!sunny)|thermostat|fridge|coolant)/],
+    ['candle', /(lightbulb|lamp|ceiling-light|led-strip|^light|weather-sunny|brightness)/],
+    ['lime', /(flash|lightning-bolt|power-plug|power-socket|battery|solar|transmission-tower|meter-electric|ev-station|gauge|current-ac)/],
+    ['jade', /(^lock|door|shield|security|^key|alarm-light|gate|garage|heart-pulse|home-lock|leaf)/],
+    ['mint', /(robot-vacuum|vacuum|broom|mop|spray|washing-machine|dishwasher|tumble-dryer|air-filter|air-purifier)/],
+    ['teal', /(google-drive|folder|devices|^update|^monitor$|^printer$|server|nas|^lan|network|wifi|router|access-point|^wan|^web|cloud|docker|harddisk|raspberry-pi|desktop-tower|laptop|chip|memory|database|dns|ethernet|backup-restore|application|brain|home-export|home-import|home-assistant|sync|speedometer|console|vpn|link)/],
+    ['violet', /(television|^tv|movie|play-box|plex|music|speaker|volume|cast|remote|filmstrip|animation-play|youtube|netflix|spotify|gamepad|multimedia|headphones|radio|playlist|new-box|format-text|subtitles)/],
+    ['rose', /(cctv|camera|webcam|video|image|panorama|photo|monitor-eye|printer-3d)/],
+    ['caramel', /(^cat|^dog|paw|bowl|food|silverware|feeder|^pet|bone|fish)/],
+    ['accent', /(^home|gesture-tap|clipboard|format-list|calendar|palette|check-circle-outline)/],
+  ];
+  const CATS = ['ember', 'ice', 'candle', 'lime', 'jade', 'mint', 'teal', 'violet', 'rose', 'caramel'];
+  // Leave alone: Home Assistant's own state-coloured widgets (they follow the
+  // theme's per-domain state-<domain>-*-color already) and the app chrome.
+  const STATEFUL = new Set(['mushroom-template-badge', 'mushroom-badge-icon', 'ha-tile-icon', 'state-badge',
+    'mushroom-shape-icon', 'hui-entity-badge', 'ha-more-info-state-header', 'ha-state-control-toggle']);
+  // App chrome (view tabs, sidebar) stays neutral: icons drawn directly by these.
+  const CHROME = new Set(['hui-root', 'ha-sidebar', 'ha-top-app-bar-fixed']);
+  // Tinted circles also for the accent (home, navigation).
+  const TINTS = [...CATS, 'accent'];
+  const hue = (c) => (c === 'accent' ? 'var(--primary-color)' : `var(--ic-${c})`);
+  const tint = (c, p) => `color-mix(in srgb, ${hue(c)} ${p}, transparent)`;
+
+  const iconSheet = new CSSStyleSheet();
+  iconSheet.replaceSync(
+    CATS.map((c) => `:host([data-ic="${c}"]) { --ic: var(--ic-${c}, currentColor); }`).join('\n') + `
+    :host([data-ic="accent"]) { --ic: var(--primary-color, currentColor); }
+    :host([data-ic="err"]) { --ic: var(--error-color, currentColor); }
+    :host([data-ic-state="on"]) { --ic-tint: 32%; }
+    :host([data-ic-state="off"]) { --ic-strength: 45%; --ic-tint: 0%; }
+    :host([data-ic-state="unavailable"]) { --ic: var(--disabled-text-color, currentColor); --ic-tint: 0%; }
+    /* Icons with no colour of their own, or the plain accent / text colour
+       (decoration, not a signal). */
+    :host([data-ic]:is(:not([style*="color"]), [style*="color: inherit"],
+        [style*="color:var(--primary-color)"], [style*="color: var(--primary-color)"],
+        [style*="color:var(--primary-text-color)"], [style*="color: var(--primary-text-color)"],
+        [style*="color:var(--secondary-text-color)"], [style*="color: var(--secondary-text-color)"],
+        [style*="color:oklch(from var(--secondary-text-color)"])) ha-svg-icon {
+      color: color-mix(in oklab, var(--ic) var(--ic-strength, 100%), currentColor) !important;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--ic) var(--ic-tint, 18%), transparent);
+      box-shadow: 0 0 0 calc(var(--mdc-icon-size, 24px) * .2) color-mix(in srgb, var(--ic) var(--ic-tint, 18%), transparent);
+    }`);
+  // Context rules, adopted into each shadow root between an icon and its card.
+  const rootSheet = new CSSStyleSheet();
+  rootSheet.replaceSync(`
+    :is([style*=";color:"], [style^="color:"]):not([style*="color:var(--primary-text-color)"]):not([style*="color:var(--secondary-text-color)"]) > [data-ic],
+    :is([style*="--soft-fill"], .background-on, paper-button[style*="primary-color"]),
+    [style*="background:"]:is([style*=";color:#"], [style*=";color:var(--text-primary-color)"], [style*=";color:white"]) {
+      --ic-strength: 0%; --ic-tint: 0%;
+    }
+    /* An icon in a round container: tint the container, not the glyph. */
+    .bubble-icon-container > [data-ic], [style*="border-radius:50%"] > [data-ic] { --ic-tint: 0%; }
+    .is-off, [data-ic-state="off"]:not([data-ic]) { --ic-strength: 45%; --ic-tint: 0%; }
+    [data-ic-state="on"]:not([data-ic]) { --ic-tint: 32%; }
+    .is-unavailable, .is-unavailable * { --ic-strength: 0%; }
+    ${TINTS.map((c) => `
+    .bubble-icon-container:has(> [data-ic="${c}"]) { --bubble-icon-color: ${hue(c)}; background-color: color-mix(in srgb, ${hue(c)} 18%, var(--bubble-icon-background-color, var(--soft-surface))) !important; }
+    .is-on .bubble-icon-container:has(> [data-ic="${c}"]) { background-color: color-mix(in srgb, ${hue(c)} 32%, var(--bubble-icon-background-color, var(--soft-surface))) !important; }
+    [style*="border-radius:50%"]:is([style*="background:rgba(127,127,127,"], [style*="background:var(--soft-surface)"]):has(> [data-ic="${c}"]:not([data-ic-state="off"], [data-ic-state="unavailable"])) { background: ${tint(c, '18%')} !important; }
+    [style*="border-radius:50%"]:is([style*="background:rgba(127,127,127,"], [style*="background:var(--soft-surface)"]):has(> [data-ic="${c}"][data-ic-state="on"]) { background: ${tint(c, '32%')} !important; }`).join('')}
+    .is-off .bubble-icon-container:has(> [data-ic]), .is-unavailable .bubble-icon-container:has(> [data-ic]) {
+      background-color: var(--bubble-icon-background-color, var(--soft-surface)) !important;
+    }`);
+
+  const categorize = (icon) => {
+    const name = String(icon || '').replace(/^mdi:/, '');
+    if (!name || name.includes('/')) return '';
+    for (const [category, pattern] of RULES) if (pattern.test(name)) return category;
+    return '';
+  };
+  const inStatefulWidget = (element) => {
+    for (let node = element, depth = 0; node && depth < 4; depth++) {
+      const host = node.getRootNode?.()?.host;
+      if (!host) return false;
+      if (STATEFUL.has(host.localName)) return true;
+      node = host;
+    }
+    return false;
+  };
+  const adopt = (root, sheet) => {
+    if (root && !root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  };
+  const colour = (icon) => {
+    // An author's data-ic (written in a card's HTML) wins; data-ic="" opts out.
+    if (icon.hasAttribute('data-ic') && !icon._neumorphismIc) {
+      if (!icon.getAttribute('data-ic')) return;
+    } else {
+      const skip = inStatefulWidget(icon) || CHROME.has(icon.getRootNode?.()?.host?.localName);
+      const category = skip ? '' : categorize(icon.icon);
+      icon._neumorphismIc = true;
+      if (!category) {
+        icon.removeAttribute('data-ic');
+        return;
+      }
+      icon.setAttribute('data-ic', category);
+    }
+    adopt(icon.shadowRoot, iconSheet);
+    for (let node = icon, depth = 0; depth < 6; depth++) {
+      const root = node.getRootNode();
+      if (!(root instanceof ShadowRoot)) break;
+      adopt(root, rootSheet);
+      node = root.host;
+    }
+  };
+  // Icons drawn before this module loaded (it loads with the dashboard, after
+  // the first cards may have rendered).
+  const sweep = (root) => {
+    for (const element of root.querySelectorAll('*')) {
+      if (element.localName === 'ha-icon' && element.icon && !element._neumorphismIc) colour(element);
+      if (element.shadowRoot) sweep(element.shadowRoot);
+    }
+  };
+  customElements.whenDefined('ha-icon').then((ElementClass) => {
+    const proto = ElementClass?.prototype;
+    if (!proto) return;
+    const updated = proto.updated;
+    proto.updated = function (changed) {
+      updated?.call(this, changed);
+      if (changed?.has?.('icon')) colour(this);
+    };
+    if (typeof document.querySelectorAll === 'function') {
+      sweep(document);
+      setTimeout(() => sweep(document), 3000);
+    }
+  });
+})();

@@ -242,6 +242,10 @@ for name, theme in themes.items():
                 ratio = contrast(palette[text], palette[background])
                 assert ratio >= 4.5, (mode, text, background, ratio)
                 ratios.append(ratio)
+        # Icon palette (non-text graphics, WCAG 1.4.11): on and off hues reach 3:1.
+        icons = [contrast(palette[key], palette[background]) for key in palette if key.startswith("ic-")
+                 for background in ("soft-surface", "soft-recess")]
+        assert icons and min(icons) >= 3, (name, mode, "icon palette", min(icons))
         assert contrast(palette["text-primary-color"], palette["primary-color"]) >= 4.5
         for text in ("primary-text-color", "secondary-text-color"):
             assert contrast(palette[text], palette["soft-active-surface"]) >= 4.5
@@ -268,7 +272,7 @@ for name, theme in themes.items():
                 capped = from_oklch(min(lightness, cap), chroma, hue)
                 for background in ("soft-surface", "soft-recess"):
                     assert contrast(capped, palette[background]) >= 4.5, (name, mode, colour, background)
-        print(f"{mode}: text/status contrast >= {min(ratios):.2f}:1; on-accent, ink-on-fill ({min(inks):.2f}:1) and control edges pass")
+        print(f"{mode}: text/status contrast >= {min(ratios):.2f}:1; icons >= {min(icons):.2f}:1; on-accent, ink-on-fill ({min(inks):.2f}:1) and control edges pass")
 
 # The ink formula is written out in the theme's card-mod rule and in the press
 # module; both must match the model above.

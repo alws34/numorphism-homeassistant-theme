@@ -121,12 +121,59 @@ Neumorphism: &neumorphism
   state-active-color: var(--primary-color)
   state-inactive-color: var(--secondary-text-color)
   state-unavailable-color: var(--disabled-text-color)
-  # Keep domain-specific safety/HVAC colors from Home Assistant.
   state-switch-active-color: var(--primary-color)
   state-input_boolean-active-color: var(--primary-color)
-  state-light-active-color: var(--warning-color)
-  state-lock-locked-color: var(--success-color)
+  # Per-domain state colours from the icon palette (ic-* in each mode): tiles,
+  # badges, more-info and Bubble's on-state follow it. Off = the muted hue.
+  state-light-active-color: var(--ic-candle)
+  state-light-inactive-color: var(--ic-candle-off)
+  state-climate-heat-color: var(--ic-ember)
+  state-climate-cool-color: var(--ic-ice)
+  state-climate-dry-color: var(--ic-teal)
+  state-climate-fan_only-color: var(--ic-teal)
+  state-climate-auto-color: var(--ic-jade)
+  state-climate-heat_cool-color: var(--ic-candle)
+  state-climate-inactive-color: var(--ic-ice-off)
+  state-water_heater-active-color: var(--ic-ember)
+  state-water_heater-inactive-color: var(--ic-ember-off)
+  state-lock-locked-color: var(--ic-jade)
   state-lock-unlocked-color: var(--error-color)
+  state-lock-open-color: var(--error-color)
+  state-lock-jammed-color: var(--error-color)
+  state-lock-locking-color: var(--ic-candle)
+  state-lock-unlocking-color: var(--ic-candle)
+  state-media_player-active-color: var(--ic-violet)
+  state-media_player-inactive-color: var(--ic-violet-off)
+  state-vacuum-active-color: var(--ic-mint)
+  state-vacuum-inactive-color: var(--ic-mint-off)
+  state-camera-active-color: var(--ic-rose)
+  state-camera-inactive-color: var(--ic-rose-off)
+  state-fan-active-color: var(--ic-ice)
+  state-fan-inactive-color: var(--ic-ice-off)
+  state-alarm_control_panel-armed_home-color: var(--ic-jade)
+  state-alarm_control_panel-armed_away-color: var(--ic-jade)
+  state-alarm_control_panel-armed_night-color: var(--ic-jade)
+  state-alarm_control_panel-disarmed-color: var(--ic-jade-off)
+  state-alarm_control_panel-triggered-color: var(--error-color)
+  # Home Assistant's named colours (a card's `color: red`, Mushroom badges)
+  # retuned to the same family.
+  red-color: var(--error-color)
+  pink-color: var(--ic-rose)
+  purple-color: var(--ic-violet)
+  deep-purple-color: var(--ic-violet)
+  indigo-color: var(--ic-violet)
+  blue-color: var(--ic-ice)
+  light-blue-color: var(--ic-ice)
+  cyan-color: var(--ic-teal)
+  teal-color: var(--ic-mint)
+  green-color: var(--ic-jade)
+  light-green-color: var(--ic-lime)
+  lime-color: var(--ic-lime)
+  yellow-color: var(--ic-candle)
+  amber-color: var(--primary-color)
+  orange-color: var(--ic-ember)
+  deep-orange-color: var(--ic-ember)
+  brown-color: var(--ic-caramel)
 
   # Form controls: current HA variables plus legacy custom-card fallbacks.
   input-fill-color: var(--soft-recess)
@@ -436,6 +483,27 @@ Neumorphism: &neumorphism
 
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#e8edf2"
       soft-recess: "#dde4eb"
       soft-active-surface: "#d3e8eb"
@@ -471,6 +539,27 @@ Neumorphism: &neumorphism
       rgb-success-color: "33, 111, 69"
       rgb-info-color: "23, 104, 161"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#252d38"
       soft-recess: "#202731"
       soft-active-surface: "#29464b"
@@ -515,6 +604,27 @@ Neumorphism Peach:
   card-mod-theme: Neumorphism Peach
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#f5ded0"
       soft-recess: "#f2d4c2"
       soft-active-surface: "#eac9ba"
@@ -550,6 +660,27 @@ Neumorphism Peach:
       rgb-success-color: "32, 107, 67"
       rgb-info-color: "22, 100, 154"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#322924"
       soft-recess: "#2b231f"
       soft-active-surface: "#533e34"
@@ -590,6 +721,27 @@ Neumorphism Sage:
   card-mod-theme: Neumorphism Sage
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#e3e9e2"
       soft-recess: "#d9e1d8"
       soft-active-surface: "#cdd9ce"
@@ -625,6 +777,27 @@ Neumorphism Sage:
       rgb-success-color: "33, 111, 69"
       rgb-info-color: "23, 103, 159"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#252d26"
       soft-recess: "#1f2620"
       soft-active-surface: "#38483b"
@@ -665,6 +838,27 @@ Neumorphism Rose:
   card-mod-theme: Neumorphism Rose
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#f2e4e7"
       soft-recess: "#ecd8dd"
       soft-active-surface: "#e8ced5"
@@ -700,6 +894,27 @@ Neumorphism Rose:
       rgb-success-color: "33, 111, 69"
       rgb-info-color: "22, 101, 157"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#31262a"
       soft-recess: "#292123"
       soft-active-surface: "#513a41"
@@ -740,6 +955,27 @@ Neumorphism Sand:
   card-mod-theme: Neumorphism Sand
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#ebe6db"
       soft-recess: "#e5decf"
       soft-active-surface: "#ded3c1"
@@ -775,6 +1011,27 @@ Neumorphism Sand:
       rgb-success-color: "33, 111, 69"
       rgb-info-color: "23, 103, 159"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#2d2925"
       soft-recess: "#26231f"
       soft-active-surface: "#4c4232"
@@ -815,6 +1072,27 @@ Neumorphism Graphite:
   card-mod-theme: Neumorphism Graphite
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "#e4e5e7"
       soft-recess: "#dbdcdf"
       soft-active-surface: "#dccfca"
@@ -850,6 +1128,27 @@ Neumorphism Graphite:
       rgb-success-color: "32, 109, 68"
       rgb-info-color: "22, 101, 157"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "#242529"
       soft-recess: "#1e1f22"
       soft-active-surface: "#463831"
@@ -892,6 +1191,27 @@ Neumorphism Ember:
   card-mod-theme: Neumorphism Ember
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.28))"
       soft-recess: "rgba(60,40,20,0.07)"
       soft-active-surface: "rgba(163,82,0,0.10)"
@@ -942,6 +1262,27 @@ Neumorphism Ember:
       soft-gradient-veil: "color-mix(in srgb, var(--primary-background-color) calc(100% - var(--neumorphism-gradient, 100%)), transparent)"
       mdc-theme-surface: "#fbf8f5"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.035))"
       soft-recess: "rgba(0,0,0,0.22)"
       soft-active-surface: "rgba(255,171,64,0.16)"
@@ -997,6 +1338,27 @@ Neumorphism Sunset:
   card-mod-theme: Neumorphism Sunset
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.28))"
       soft-recess: "rgba(60,40,20,0.07)"
       soft-active-surface: "rgba(163,82,0,0.10)"
@@ -1047,6 +1409,27 @@ Neumorphism Sunset:
       soft-gradient-veil: "color-mix(in srgb, var(--primary-background-color) calc(100% - var(--neumorphism-gradient, 100%)), transparent)"
       mdc-theme-surface: "#fbf8f5"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.035))"
       soft-recess: "rgba(0,0,0,0.22)"
       soft-active-surface: "rgba(255,171,64,0.16)"
@@ -1102,6 +1485,27 @@ Neumorphism Aurora:
   card-mod-theme: Neumorphism Aurora
   modes:
     light:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#a83903"
+      ic-ember-off: "#9b6552"
+      ic-candle: "#6e5c09"
+      ic-candle-off: "#817445"
+      ic-lime: "#456b09"
+      ic-lime-off: "#667e4d"
+      ic-jade: "#05773b"
+      ic-jade-off: "#53815f"
+      ic-mint: "#107460"
+      ic-mint-off: "#508073"
+      ic-teal: "#02717a"
+      ic-teal-off: "#4e7e83"
+      ic-ice: "#0268a5"
+      ic-ice-off: "#567896"
+      ic-violet: "#6f41c1"
+      ic-violet-off: "#776c9d"
+      ic-rose: "#a72a68"
+      ic-rose-off: "#956476"
+      ic-caramel: "#915114"
+      ic-caramel-off: "#896e5b"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.28))"
       soft-recess: "rgba(60,40,20,0.07)"
       soft-active-surface: "rgba(163,82,0,0.10)"
@@ -1152,6 +1556,27 @@ Neumorphism Aurora:
       soft-gradient-veil: "color-mix(in srgb, var(--primary-background-color) calc(100% - var(--neumorphism-gradient, 100%)), transparent)"
       mdc-theme-surface: "#fbf8f5"
     dark:
+      # Icon palette (neumorphism-press.js colours icons by category): on / off.
+      ic-ember: "#ff9e7c"
+      ic-ember-off: "#bb836f"
+      ic-candle: "#f4ce23"
+      ic-candle-off: "#9f9262"
+      ic-lime: "#91d138"
+      ic-lime-off: "#839c6a"
+      ic-jade: "#47da7e"
+      ic-jade-off: "#719f7d"
+      ic-mint: "#2fd7b5"
+      ic-mint-off: "#6d9e90"
+      ic-teal: "#23d2e2"
+      ic-teal-off: "#6c9ca1"
+      ic-ice: "#7cc2fd"
+      ic-ice-off: "#7397b5"
+      ic-violet: "#c0acfd"
+      ic-violet-off: "#9589bc"
+      ic-rose: "#fe94bf"
+      ic-rose-off: "#b48194"
+      ic-caramel: "#f0a972"
+      ic-caramel-off: "#a78c78"
       soft-surface: "color-mix(in srgb, var(--card-background-color) var(--neumorphism-card-fill, 0%), rgba(255,255,255,0.035))"
       soft-recess: "rgba(0,0,0,0.22)"
       soft-active-surface: "rgba(255,171,64,0.16)"
